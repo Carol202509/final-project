@@ -484,6 +484,7 @@ if PYSIDE_AVAILABLE:
             if self.timer.isActive():
                 self.timer.stop()
             self.play_button.setText('Play')
+            # Create a fresh generator
             self.generator = self.current_algorithm(self.array.copy())
             self.finished = False
             # reset step counter and labels
@@ -491,17 +492,8 @@ if PYSIDE_AVAILABLE:
             self.step_label.setText("Step: 0")
             self.comparisons_label.setText("Comparisons: 0")
             self.swaps_label.setText("Swaps: 0")
-            # Draw the initial state (first yield) if available
-            try:
-                arr, comparing, swapped, sorted_idx, comparisons, swaps = next(self.generator)
-                self.canvas.update_state(arr, comparing, swapped, sorted_idx, comparisons, swaps)
-                # update labels to reflect initial values if provided
-                self.comparisons_label.setText(f"Comparisons: {comparisons}")
-                self.swaps_label.setText(f"Swaps: {swaps}")
-            except StopIteration:
-                # In case the generator yields nothing
-                self.canvas.update_state(self.array, (), (), (), 0, 0)
-                self.finished = True
+            # Display the initial unsorted array without consuming a generator step
+            self.canvas.update_state(self.array, (), (), (), 0, 0)
 
         # array table removed - no update_table function required
 

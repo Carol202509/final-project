@@ -47,14 +47,14 @@ def bubble_sort(arr):
                 sorted_indices = ()  # On first pass, nothing is sorted yet
             
             # Step 9: Compare adjacent elements and swap if out of order
-                # Always yield the comparison step first (no swap yet)
-                yield (array.copy(), (j, j + 1), (), sorted_indices, comparisons, swaps)
-                if array[j] > array[j + 1]:
-                    # Elements are out of order - SWAP them
-                    array[j], array[j + 1] = array[j + 1], array[j]
-                    swaps += 1
-                    # Yield this step: we swapped after comparison
-                    yield (array.copy(), (j, j + 1), (j, j + 1), sorted_indices, comparisons, swaps)
+            # Always yield the comparison step first (no swap yet)
+            yield (array.copy(), (j, j + 1), (), sorted_indices, comparisons, swaps)
+            if array[j] > array[j + 1]:
+                # Elements are out of order - SWAP them
+                array[j], array[j + 1] = array[j + 1], array[j]
+                swaps += 1
+                # Yield this step: we swapped after comparison
+                yield (array.copy(), (j, j + 1), (j, j + 1), sorted_indices, comparisons, swaps)
 
     # Step 10: Yield final state - all elements are now sorted
     # No comparing or swapping happening, all indices are in sorted position
