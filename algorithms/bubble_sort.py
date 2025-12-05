@@ -1,5 +1,10 @@
 """
 Bubble Sort Algorithm with Step-by-Step Tracking
+
+Bubble sort repeatedly compares adjacent elements and swaps them if they're
+in the wrong order. After each pass, the largest unsorted element "bubbles up"
+to its final position.
+
 Time Complexity: O(n²)
 Space Complexity: O(1)
 """
@@ -8,55 +13,50 @@ def bubble_sort(arr):
     """
     Generator function that yields each step of the bubble sort algorithm.
     
+    Algorithm:
+    1. Compare each pair of adjacent elements
+    2. Swap them if they're in the wrong order
+    3. Repeat until no more swaps are needed
+    4. After each pass, one more element is in its final position
+    
     Args:
         arr: List of numbers to sort
         
     Yields:
-        tuple: (array_state, comparing_indices, swapped_indices, sorted_indices, comparisons, swaps)
+        tuple: (array_state, comparing_indices, swapped_indices, 
+                sorted_indices, comparisons, swaps)
     """
-    
-    # Step 1: Make a copy of the input array so we don't modify the original
+    # Create a copy to avoid modifying the original array
     array = arr.copy()
-    
-    # Step 2: Get the length of the array (how many elements to sort)
     arr_length = len(array)
     
-    # Step 3: Initialize counters to track comparisons and swaps
-    comparisons = 0  # Counts how many times we compare two elements
-    swaps = 0        # Counts how many times we swap two elements
+    # Initialize performance counters
+    comparisons = 0
+    swaps = 0
 
-
-    # Step 5: Outer loop - controls how many passes through the array
-    # Each pass moves one more element to its final sorted position
+    # Outer loop: Each pass bubbles one element to its final position
     for i in range(arr_length):
-        
-        # Step 6: Inner loop - compares adjacent pairs in this pass
-        # We use (arr_length - 1 - i) because:
-        #   - arr_length - 1: we compare pairs, so stop before last element
-        #   - minus i: skip the last i elements (already sorted from previous passes)
+        # Inner loop: Compare adjacent pairs in the unsorted portion
+        # Stop at (arr_length - 1 - i) because last i elements are already sorted
         for j in range(arr_length - 1 - i):
-            
-            # Step 7: Increment comparison counter (we're comparing array[j] and array[j+1])
             comparisons += 1
             
-            # Step 8: Determine which indices are already in their final sorted position
+            # Calculate which elements are in their final sorted positions
             # After i passes, the last i elements are sorted
-            if i > 0:
-                sorted_indices = tuple(range(arr_length - i, arr_length))
-            else:
-                sorted_indices = ()  # On first pass, nothing is sorted yet
+            sorted_indices = tuple(range(arr_length - i, arr_length)) if i > 0 else ()
             
-            # Step 9: Compare adjacent elements and swap if out of order
-            # Always yield the comparison step first (no swap yet)
+            # Yield comparison step before potential swap
             yield (array.copy(), (j, j + 1), (), sorted_indices, comparisons, swaps)
+            
+            # Check if elements need to be swapped
             if array[j] > array[j + 1]:
-                # Elements are out of order - SWAP them
+                # Elements are out of order - swap them
                 array[j], array[j + 1] = array[j + 1], array[j]
                 swaps += 1
-                # Yield this step: we swapped after comparison
-                yield (array.copy(), (j, j + 1), (j, j + 1), sorted_indices, comparisons, swaps)
+                
+                # Yield swap step
+                yield (array.copy(), (j, j + 1), (j, j + 1), sorted_indices, 
+                       comparisons, swaps)
 
-    # Step 10: Yield final state - all elements are now sorted
-    # No comparing or swapping happening, all indices are in sorted position
+    # Yield final state with all elements sorted
     yield (array.copy(), (), (), tuple(range(arr_length)), comparisons, swaps)
-

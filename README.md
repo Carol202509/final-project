@@ -1,8 +1,8 @@
-# Sorting Algorithms Visualizer - Web Application
+# Sorting Algorithms Visualizer - PyQt Desktop Application
 
-A beautiful web-based application for visualizing sorting algorithms step-by-step with interactive controls.
+A beautiful desktop application built with PyQt for visualizing sorting algorithms step-by-step with interactive controls.
 
-## 🌐 Web-Based Features
+## 🖥️ Desktop Application Features
 
 - 🎯 **5 Sorting Algorithms**:
   - Bubble Sort
@@ -11,37 +11,38 @@ A beautiful web-based application for visualizing sorting algorithms step-by-ste
   - Insertion Sort
   - Selection Sort
 
-- 🎮 **Interactive Web Controls**:
-  - ▶️ Play All - Watch the complete animation
+- 🎮 **Interactive Desktop Controls**:
+  - ▶️ Play/Pause - Watch the animation or pause it
   - ➡️ Step Forward - Move to next step
   - ⬅️ Step Back - Move to previous step
   - ⏮️ Reset - Start over
   - ⏭️ Go to End - Jump to final result
-  - 🎚️ Speed Control - Adjust animation speed (1-20 steps/sec)
-  - 📏 Array Size - Change the number of elements (5-50)
+  - 🎚️ Speed Control - Adjust animation speed with slider
+  - 📏 Array Size - Change the number of elements to sort
+  - 🎲 Generate New Array - Create random arrays to sort
 
-- 📊 **Beautiful Visual Feedback**:
+- 📊 **Rich Visual Feedback**:
   - **Blue bars**: Unsorted elements
   - **Orange bars**: Elements being compared
   - **Red bars**: Elements being swapped/moved
   - **Green bars**: Elements in their final sorted position
-  - Real-time statistics: Comparisons, Operations, Current Step
+  - Real-time statistics: Comparisons, Swaps, Current Step
   - Algorithm complexity information
+  - Progress tracking
 
-- 🎨 **Modern Web Interface**:
-  - Responsive design
-  - Interactive Plotly charts
-  - Sidebar with controls
+- 🎨 **Modern PyQt Interface**:
+  - Native desktop application
+  - Responsive bar chart visualization
+  - Control panel with buttons and sliders
   - Color-coded legend
-  - Algorithm descriptions and complexity
+  - Algorithm selection dropdown
+  - Real-time performance metrics
 
 ## Requirements
 
 - Python 3.7 or higher
-- streamlit
-- plotly
+- PyQt6 or PySide6
 - numpy
- - PySide6  # optional, for desktop demo
 
 ## Installation
 
@@ -54,59 +55,46 @@ A beautiful web-based application for visualizing sorting algorithms step-by-ste
 
 ## Usage
 
-Run the web application:
+Run the PyQt desktop application:
 ```bash
-streamlit run app.py
+python3 pyqt_visual.py
 ```
-
-The application will automatically open in your default web browser at `http://localhost:8501`
 
 ### How to Use:
 
-1. **Select an algorithm** from the sidebar dropdown
-2. **Adjust array size** using the slider (5-50 elements)
+1. **Select an algorithm** from the dropdown menu at the top
+2. **Adjust array size** using the "Array Size" slider
 3. **Click "Generate New Array"** to create a new random array
 4. **Control the visualization**:
+   - Click **"Play"** to start the animation (button changes to "Pause")
+   - Click **"Pause"** to stop the animation
    - Click **"Step Forward"** to advance one step at a time
    - Click **"Step Back"** to review previous steps
-   - Click **"Play All"** to watch the complete animation
    - Click **"Reset"** to start over
    - Click **"Go to End"** to see the final sorted array
-5. **Adjust speed** using the speed slider (1-20 steps/second)
-6. **View statistics** - Comparisons and operations are displayed on the chart
-
-### Desktop Version (Alternative)
-
-If you prefer a desktop GUI application (PySide6), run the PySide6 demo:
-```bash
-python pyqt_visual.py
-```
-Install Qt bindings if not present:
-```bash
-pip install PySide6
-```
+5. **Adjust speed** using the "Speed" slider
+6. **View statistics** - Comparisons, swaps, and current step are displayed in real-time
 
 ## Project Structure
 
 ```
 sorting-visualizer/
-├── app.py                  # Streamlit web application (MAIN)
-├── main.py                 # Alternative Tkinter desktop app
-├── requirements.txt        # Python dependencies
-├── README.md              # This file
-├── algorithms/            # Sorting algorithm implementations
+├── pyqt_visual.py         # PyQt desktop application (MAIN)
+├── requirements.txt       # Python dependencies
+├── README.md             # This file
+├── algorithms/           # Sorting algorithm implementations
 │   ├── __init__.py
 │   ├── bubble_sort.py
 │   ├── quick_sort.py
 │   ├── merge_sort.py
 │   ├── insertion_sort.py
 │   └── selection_sort.py
-├── visualization/         # Matplotlib visualization (for desktop)
-│   ├── __init__.py
-│   └── visualizer.py
-└── ui/                    # Tkinter UI controls (for desktop)
-    ├── __init__.py
-    └── control_panel.py
+└── tests/                # Unit tests for algorithms
+    ├── test_bubble_sort.py
+    ├── test_insertion_sort.py
+    ├── test_merge_sort.py
+    ├── test_quick_sort.py
+    └── test_selection_sort.py
 ```
 
 ## Algorithm Complexity
@@ -121,35 +109,19 @@ sorting-visualizer/
 
 ## Customization
 
-- **Change color scheme**: Edit colors in `visualization/visualizer.py`
+- **Change color scheme**: Edit the color constants in `pyqt_visual.py`
 - **Add new algorithms**: Create a new file in `algorithms/` following the generator pattern
-- **Modify UI**: Update `ui/control_panel.py` for different controls
+- **Modify UI layout**: Update the PyQt widget layout in `pyqt_visual.py`
+- **Adjust visualization**: Modify the bar chart drawing logic
 
-## For Your Final Project
+## Testing
 
-### Presentation Tips:
-1. Demonstrate the **step-by-step** control feature
-2. Compare **different algorithms** on the same dataset
-3. Show **best/worst case** scenarios for each algorithm
-4. Explain the **color coding** system
-5. Discuss **time complexity** visible in the comparison counters
+Run unit tests to verify algorithm correctness:
+```bash
+python3 -m pytest tests/
+```
 
-### Potential Extensions:
-- Save visualization as GIF/video
-- Compare two algorithms side-by-side
-- Add more algorithms (Heap Sort, Radix Sort, etc.)
-- Custom input arrays
-- Sound effects for comparisons/swaps
-- Algorithm explanation panel
-
-## License
-
-Free to use for educational purposes.
-
-## Author
-
-Created for final project - Sorting Algorithms Visualization
-
----
-
-**Enjoy learning about sorting algorithms! 🎓**
+Or run tests individually:
+```bash
+python3 -m pytest tests/test_quick_sort.py -v
+```

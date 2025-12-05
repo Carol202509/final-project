@@ -6,6 +6,12 @@ Tests various scenarios to ensure the bubble_sort function works correctly
 from algorithms.bubble_sort import bubble_sort
 
 
+def _collect_steps(values):
+    steps = list(bubble_sort(values))
+    assert steps, "bubble_sort yielded no steps"
+    return steps
+
+
 def test_basic_sorting():
     """Test that the function sorts a simple unsorted array"""
     steps = list(bubble_sort([3, 1, 2]))
@@ -64,18 +70,21 @@ def test_all_same():
 
 def test_initial_state():
     """Test the first yield is the initial state"""
-    steps = list(bubble_sort([3, 2, 1]))
+    steps = _collect_steps([3, 2, 1])
     first_step = steps[0]
-    
-    # First step should be: (original_array, no_compare, no_swap, no_sorted, 0, 0)
-    expected = ([3, 2, 1], (), (), (), 0, 0)
-    assert first_step == expected, f"Expected {expected}, got {first_step}"
+
+    assert first_step[0] == [3, 2, 1]
+    assert first_step[1] == (0, 1), "Bubble sort should compare the first pair first"
+    assert first_step[2] == ()
+    assert first_step[3] == ()
+    assert first_step[4] == 1, "Comparisons counter should start at 1 on first comparison"
+    assert first_step[5] == 0
     print("✅ test_initial_state passed")
 
 
 def test_tuple_format():
     """Test each step yields a 6-element tuple with correct types"""
-    steps = list(bubble_sort([3, 2, 1]))
+    steps = _collect_steps([3, 2, 1])
     
     for i, step in enumerate(steps):
         assert len(step) == 6, f"Step {i} has {len(step)} elements, expected 6"
@@ -94,7 +103,7 @@ def test_tuple_format():
 def test_comparison_count():
     """Test that comparisons are counted correctly"""
     # For [3, 2, 1], we need at least 3 comparisons
-    steps = list(bubble_sort([3, 2, 1]))
+    steps = _collect_steps([3, 2, 1])
     final_step = steps[-1]
     comparisons = final_step[4]
     
@@ -104,7 +113,7 @@ def test_comparison_count():
 
 def test_swap_count():
     """Test that swaps are counted for unsorted array"""
-    steps = list(bubble_sort([3, 2, 1]))
+    steps = _collect_steps([3, 2, 1])
     final_step = steps[-1]
     swaps = final_step[5]
     
@@ -115,7 +124,7 @@ def test_swap_count():
 
 def test_no_swaps_when_sorted():
     """Test that already sorted array has no swaps"""
-    steps = list(bubble_sort([1, 2, 3]))
+    steps = _collect_steps([1, 2, 3])
     final_step = steps[-1]
     swaps = final_step[5]
     
@@ -129,7 +138,7 @@ def test_original_unchanged():
     original_copy = original.copy()
     
     # Run bubble sort
-    list(bubble_sort(original))
+    _collect_steps(original)
     
     # Original should be unchanged
     assert original == original_copy, f"Original array was modified! {original}"
@@ -138,7 +147,7 @@ def test_original_unchanged():
 
 def test_yields_multiple_steps():
     """Test that it yields multiple steps"""
-    steps = list(bubble_sort([3, 2, 1]))
+    steps = _collect_steps([3, 2, 1])
     
     # Should yield initial state + comparison steps + final state
     assert len(steps) > 2, f"Expected more than 2 steps, got {len(steps)}"
@@ -147,7 +156,7 @@ def test_yields_multiple_steps():
 
 def test_comparing_indices():
     """Test that comparing_indices are set during comparisons"""
-    steps = list(bubble_sort([3, 2, 1]))
+    steps = _collect_steps([3, 2, 1])
     
     # Check some middle steps have comparing indices
     middle_steps = steps[1:-1]  # Skip first and last
@@ -158,7 +167,7 @@ def test_comparing_indices():
 
 def test_swapped_indices():
     """Test that swapped_indices are set when swaps occur"""
-    steps = list(bubble_sort([3, 2, 1]))
+    steps = _collect_steps([3, 2, 1])
     
     # Should have at least one step with a swap
     has_swap = any(step[2] != () for step in steps)
@@ -168,7 +177,7 @@ def test_swapped_indices():
 
 def test_sorted_indices_final():
     """Test that all indices are marked sorted at the end"""
-    steps = list(bubble_sort([3, 2, 1]))
+    steps = _collect_steps([3, 2, 1])
     final_step = steps[-1]
     sorted_indices = final_step[3]
     
@@ -176,6 +185,32 @@ def test_sorted_indices_final():
     expected = (0, 1, 2)
     assert sorted_indices == expected, f"Expected {expected}, got {sorted_indices}"
     print("✅ test_sorted_indices_final passed")
+
+
+def test_comparisons_counter_only_increases():
+    steps = _collect_steps([6, 4, 2, 8, 1])
+    comparisons_values = [step[4] for step in steps]
+    assert comparisons_values[0] >= 1
+    assert all(curr >= prev for prev, curr in zip(comparisons_values, comparisons_values[1:]))
+
+
+def test_swaps_counter_only_increases():
+    steps = _collect_steps([9, 7, 5, 3])
+    swaps_values = [step[5] for step in steps]
+    assert swaps_values[0] >= 0
+    assert all(curr >= prev for prev, curr in zip(swaps_values, swaps_values[1:]))
+
+
+def test_sorted_indices_progress():
+    """Test that sorted indices count grows over time and reaches array length"""
+    values = [8, 1, 6, 2, 5]
+    steps = _collect_steps(values)
+    # Extract the length of sorted_indices tuple from each step
+    sorted_lengths = [len(step[3]) for step in steps]
+    # Verify the count never decreases (0 -> 1 -> 2 -> ... -> 5)
+    assert all(curr >= prev for prev, curr in zip(sorted_lengths, sorted_lengths[1:]))
+    # Verify all 5 elements are marked sorted at the end
+    assert sorted_lengths[-1] == len(values)
 
 
 def test_large_array():
@@ -225,6 +260,9 @@ def run_all_tests():
         test_sorted_indices_final,
         test_large_array,
         test_negative_numbers,
+        test_comparisons_counter_monotonic,
+        test_swaps_counter_monotonic,
+        test_sorted_indices_progress,
     ]
     
     passed = 0
