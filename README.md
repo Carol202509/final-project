@@ -125,3 +125,5 @@ Or run tests individually:
 ```bash
 python3 -m pytest tests/test_quick_sort.py -v
 ```
+
+Video link: https://drive.google.com/file/d/10-eOmClBH2gLHRrKiFRDyx_jP0pQijCA/view?usp=drive_link
